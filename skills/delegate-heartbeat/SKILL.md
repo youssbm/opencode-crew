@@ -15,7 +15,7 @@ Use a **5 minute** period unless the user names another one. Load Monitor with `
 
 ```
 Monitor({
-  command: 'bun "${CLAUDE_SKILL_DIR}/../../dist/watch.js" 300 600',
+  command: 'w="${CLAUDE_SKILL_DIR}/../../dist/watch.js"; [ -f "$w" ] || w="$HOME/.local/share/opencode-crew/dist/watch.js"; bun "$w" 300 600',
   description: "Delegate heartbeat every 5 min until all tasks done",
   timeout_ms: 1800000
 })

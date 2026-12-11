@@ -1,99 +1,181 @@
+<div align="center">
+
 # opencode-crew
 
 **Claude plans and reviews. Other models do the work, in the background.**
 
-opencode-crew lets Claude Code hand tasks to any model in your [OpenCode](https://opencode.ai) install (Grok, Kimi,
-GLM, Qwen, DeepSeek and more), run many of them at once, and get woken when they finish. It is an MCP server, two
-skills, a subagent and a slash command, packaged as a Claude Code plugin.
+[![CI](https://github.com/youssbm/opencode-crew/actions/workflows/ci.yml/badge.svg)](https://github.com/youssbm/opencode-crew/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![How opencode-crew works: Claude Code briefs an MCP server, which starts detached OpenCode runners. A heartbeat watcher reads the task folders and wakes Claude.](docs/how-it-works.png)
+[**Install**](#install) · [**Use it**](#use-it) · [**How it works**](#how-it-works) · [**Safety**](#safety) · [**Reference**](#reference)
 
-```text
-you    ▸ have grok and kimi each add the CSV export in separate worktrees, then pick the better one
+</div>
 
-claude ▸ delegate_async(model: "grok 4.7", cwd: "../wt-grok", prompt: "<self-contained brief>")
-         delegate_async(model: "kimi k3",  cwd: "../wt-kimi", prompt: "<same brief>")
-       ▸ starts the heartbeat, collects each result, reads both diffs, runs the tests
-```
+Hand tasks from Claude Code to any model in your [OpenCode](https://opencode.ai) setup: Grok, Kimi, GLM, Qwen,
+DeepSeek and more. Run several at once, keep chatting, and get woken when they finish.
 
-## What you get
-
-- **Any OpenCode model, by name.** Say "kimi k3" or "xai grok 4.7". A version you name must match exactly, and an
-  ambiguous name returns candidates instead of a guess.
-- **Background tasks that survive.** Each task runs in its own detached process and records itself on disk, so it
-  keeps going when the MCP server restarts or the chat closes.
-- **A heartbeat every 5 minutes.** Claude hears what is running, finished, failed, stuck or dead.
-- **Honest change reports.** The working tree is snapshotted before and after, so edits to already-modified files
-  and commits made by the agent still show up.
-- **Cancel that really stops.** The run, its session and every subagent session are interrupted.
-- **Enforced read-only runs.** `auto: false` offers the model only `read`, `glob`, `grep` and `skill`.
+![Claude Code briefs the opencode-crew MCP server, which starts background OpenCode runners. A heartbeat watcher wakes Claude as they finish.](docs/how-it-works.png)
 
 ## Install
 
-You need [Bun](https://bun.sh) 1.1 or newer and [OpenCode](https://opencode.ai) 2 or newer with at least one provider
-set up (`opencode models` should list something).
+**You need** [Bun](https://bun.sh) 1.1+ and [OpenCode](https://opencode.ai) 2+ with a provider set up
+(`opencode models` should print a list).
 
-In Claude Code:
+Pick **one** of the two ways:
+
+| | [Plugin](#option-1-plugin) | [MCP server + skills](#option-2-mcp-server--skills) |
+|---|:---:|:---:|
+| Delegate tools and background tasks | ✅ | ✅ |
+| Delegation and heartbeat skills | ✅ | ✅ |
+| `opencode-worker` subagent and slash command | ✅ | ➖ |
+| Setup | 2 commands | 3 steps |
+
+### Option 1: Plugin
+
+Run these inside Claude Code:
 
 ```text
 /plugin marketplace add youssbm/opencode-crew
+```
+
+```text
 /plugin install opencode-crew@opencode-crew
 ```
 
-<details>
-<summary>MCP server only, without the plugin</summary>
+Restart Claude Code. That's it.
+
+### Option 2: MCP server + skills
+
+These commands work in bash, zsh and PowerShell unless marked.
+
+**1. Download**
 
 ```bash
-git clone https://github.com/youssbm/opencode-crew ~/.local/share/opencode-crew
-claude mcp add opencode -s user -- bun ~/.local/share/opencode-crew/dist/index.js
+git clone https://github.com/youssbm/opencode-crew "$HOME/.local/share/opencode-crew"
 ```
 
-`dist/` is committed, so there is no build step. The skills, subagent and command come only with the plugin.
-For Claude Desktop, see [examples/claude_desktop_config.json](examples/claude_desktop_config.json) and use absolute
-paths. The heartbeat needs Claude Code's Monitor tool.
+**2. Add the MCP server**
+
+```bash
+claude mcp add opencode -s user -- bun "$HOME/.local/share/opencode-crew/dist/index.js"
+```
+
+**3. Copy the skills** (this replaces skills with the same names)
+
+macOS and Linux:
+
+```bash
+mkdir -p ~/.claude/skills && cp -r ~/.local/share/opencode-crew/skills/* ~/.claude/skills/
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME/.claude/skills"
+Copy-Item -Recurse -Force "$HOME/.local/share/opencode-crew/skills/*" "$HOME/.claude/skills/"
+```
+
+Restart Claude Code. There is no build step.
+
+> Keep the clone in that folder: the heartbeat skill looks for its watcher there.
+
+### Check it worked
+
+Ask Claude: **"List my OpenCode models."** If you see your models, you're ready.
+
+<details>
+<summary><b>Update or remove</b></summary>
+
+**Plugin**
+
+```bash
+claude plugin marketplace update opencode-crew
+claude plugin update opencode-crew@opencode-crew
+```
+
+```bash
+claude plugin uninstall opencode-crew@opencode-crew
+```
+
+**MCP server + skills:** to update, run `git -C "$HOME/.local/share/opencode-crew" pull`, then copy the skills again.
+To remove, run `claude mcp remove opencode -s user`, then delete the clone and the `opencode-delegate` and
+`delegate-heartbeat` folders in `~/.claude/skills`.
+
+</details>
+
+<details>
+<summary><b>Claude Desktop and other MCP clients</b></summary>
+
+Clone the repo (step 1), then add the server to your client's config. Use absolute paths, because desktop apps don't
+load your shell `PATH`.
+
+```json
+{
+  "mcpServers": {
+    "opencode": {
+      "command": "/home/YOU/.bun/bin/bun",
+      "args": ["/home/YOU/.local/share/opencode-crew/dist/index.js"],
+      "env": { "OPENCODE_DELEGATE_CWD": "/home/YOU/projects/my-app" }
+    }
+  }
+}
+```
+
+A [fuller example](examples/claude_desktop_config.json) is included. The heartbeat needs Claude Code.
 
 </details>
 
 ## Use it
 
-Talk to Claude normally:
+Just talk to Claude:
 
-- "Use grok 4.7 in opencode to add pagination to /api/users. You review it."
-- "Ask kimi k3 for a second opinion on this diff, read-only."
-- "Run these five research questions in the background and watch them."
-- `/opencode-crew:opencode deepseek v4 flash -- write unit tests for src/date.ts`
+| You want | Say |
+|---|---|
+| One task | "Use Grok 4.7 in OpenCode to add pagination to /api/users. You review it." |
+| A second opinion | "Ask Kimi K3 to review this diff, read-only." |
+| A comparison | "Have GLM and Qwen both write the parser in separate worktrees. Pick the better one." |
+| Many in the background | "Run these five research questions in the background and watch them." |
+| A different heartbeat | "Check on them every 10 minutes." |
 
-## How a delegation works
+With the plugin there is also a slash command: `/opencode-crew:opencode kimi k3 -- write tests for src/date.ts`
 
-1. Claude writes a self-contained brief. The other model cannot see your conversation.
-2. The server resolves the model name, snapshots the git tree and chooses the session id up front.
-3. It starts a detached runner, which runs `opencode run` and streams events to the task's folder.
-4. `delegate` waits up to about 40 seconds. `delegate_async` returns a `task_id` at once.
-5. Claude collects the reply, tools used, token count and changed files.
-6. Claude reads the diff, runs the tests, and either accepts or sends feedback to the same session.
+## How it works
 
-The server calls the `opencode` CLI, so it uses your existing providers, logins, agents, MCP servers and permission
-rules. It has no API keys of its own.
+1. **Brief.** Claude writes a self-contained task and picks the model by name.
+2. **Run.** The server starts a separate background process that runs `opencode run`.
+3. **Collect.** Claude gets the reply, the tools used, the token count and the files changed.
+4. **Review.** Claude reads the diff, runs the tests, then accepts or sends feedback to the same session.
 
-## The heartbeat
+It uses your own OpenCode providers and logins. There are no extra API keys.
 
-![The heartbeat watcher: an example run and what Claude does with each line it prints.](docs/heartbeat.png)
+**Tasks survive** server restarts and closed chats, because each one records itself on disk. **Cancel stops
+everything**, including subagents the model started.
 
-The **delegate-heartbeat** skill runs `dist/watch.js` under Claude Code's Monitor tool, which wakes the session for
-each line printed. Ask for "a heartbeat", or another period such as "check every 10 minutes".
+### The heartbeat
 
-```bash
-bun dist/watch.js 300 600   # period and stale threshold, in seconds
-```
+Every 5 minutes, Claude hears what is running, finished, failed or stuck. The watch ends when nothing is left.
 
-A task counts as running only if the process holding its recorded pid is that task's own runner. Operating systems
-reuse pids, so checking that the pid exists is not enough. The watcher covers every task on the machine.
+![An example heartbeat run, and what Claude does with each line it prints.](docs/heartbeat.png)
 
-## Tools
+## Safety
+
+> [!WARNING]
+> By default a delegated model can **edit files and run commands without asking**. Only rules set to `deny` in your
+> OpenCode config stop it.
+
+- **For reviews and questions, ask for read-only.** The model then gets only `read`, `glob`, `grep` and `skill`.
+- **Models can use your OpenCode MCP servers**, including ones that act on your accounts. Telling a model not to is
+  an instruction, not a block.
+- **Parallel tasks that edit files** each need their own `git worktree`.
+
+## Reference
+
+<details>
+<summary><b>Tools</b></summary>
 
 | Tool | What it does |
 |---|---|
-| `delegate` | Starts a task and waits up to about 40s, then hands back a `task_id` if it is still running. |
+| `delegate` | Starts a task and waits up to about 40s, then returns a `task_id` if it is still running. |
 | `delegate_async` | Starts a task in the background and returns its `task_id`. |
 | `task_result` | Status or final result. Waits up to `wait_s`, at most 40s per call. |
 | `task_list` | The 50 newest tasks. |
@@ -102,29 +184,22 @@ reuse pids, so checking that the pid exists is not enough. The watcher covers ev
 | `list_sessions` | Recent OpenCode sessions, to continue one. |
 
 `delegate` and `delegate_async` take `prompt`, `model`, `cwd`, `agent`, `files`, `session_id`, `continue`, `fork`,
-`auto`, `title` and `timeout_s`. Add `#variant` to a model for a reasoning variant.
+`auto`, `title` and `timeout_s`.
 
-## Permissions and safety
+**Model names** can be exact (`xai/grok-4.7`) or loose (`grok 4.7`). A version you name must match exactly, and an
+ambiguous name returns a list of candidates. Add `#variant` for a reasoning variant.
 
-Read this before you delegate.
+</details>
 
-- **By default a delegated model runs with `--auto`.** It can edit files and run shell commands without asking. Only
-  rules set to `deny` in your OpenCode config stop it.
-- **It also gets your OpenCode MCP servers**, including any that act on your accounts. A line in the brief asking it
-  not to use them is an instruction, not a block.
-- For reviews and questions pass `auto: false`, or set `OPENCODE_DELEGATE_AUTO=false`.
-- Give parallel tasks that edit files separate `git worktree`s.
-- Task folders hold your briefs and the model's output. Folders of finished tasks are deleted after 14 days. The
-  runner gets an allowlisted environment, which is removed from disk once read.
-
-## Configuration
+<details>
+<summary><b>Configuration</b> (environment variables)</summary>
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `OPENCODE_BIN` | auto-detected | Path to the `opencode` executable. |
-| `OPENCODE_DELEGATE_DEFAULT_MODEL` | `opencode-go/muse-spark-1.3-contributor` | Used when `model` is omitted. `""` means OpenCode's own default. |
-| `OPENCODE_DELEGATE_READ_MODEL` | `opencode/muse-spark-1.3-contributor-free` | Used when `model` is omitted and `auto` is false. |
-| `OPENCODE_DELEGATE_AUTO` | `true` | Default for `auto`. |
+| `OPENCODE_DELEGATE_DEFAULT_MODEL` | `opencode-go/muse-spark-1.3-contributor` | Used when you name no model. `""` means OpenCode's own default. |
+| `OPENCODE_DELEGATE_READ_MODEL` | `opencode/muse-spark-1.3-contributor-free` | Used when you name no model on a read-only run. |
+| `OPENCODE_DELEGATE_AUTO` | `true` | `false` makes runs read-only by default. |
 | `OPENCODE_DELEGATE_TIMEOUT` | `1800` | Seconds before a run is stopped. |
 | `OPENCODE_DELEGATE_MAX_OUTPUT` | `40000` | Most response characters returned to Claude. |
 | `OPENCODE_DELEGATE_CWD` | the server's cwd | Base directory for `cwd`. |
@@ -132,23 +207,31 @@ Read this before you delegate.
 | `OPENCODE_DELEGATE_PASS_ENV` | none | Extra environment variables to give the runner, comma separated. |
 | `OPENCODE_DELEGATE_STATE` | `~/.claude-opencode-delegate-state` | Where tasks are recorded. |
 
-## Development
+Task folders hold your briefs and the model's output. Folders of finished tasks are deleted after 14 days.
+
+</details>
+
+<details>
+<summary><b>Development</b></summary>
 
 ```bash
 bun install
 bun run check    # typecheck, tests, build
 ```
 
-`dist/` is committed so installs need no build step; CI fails if it is out of date. The graphics are built from
-`docs/diagrams/` with `bash docs/diagrams/render.sh`.
+`dist/` is committed so installs need no build step, and CI fails if it is out of date. Run the watcher by hand with
+`bun dist/watch.js 300 600` (period and stale threshold, in seconds). The graphics are built from `docs/diagrams/`
+with `bash docs/diagrams/render.sh`.
+
+</details>
 
 ## Credits
 
-opencode-crew is built on [claude-opencode-delegate](https://github.com/aashahin/claude-opencode-delegate) by
+Built on [claude-opencode-delegate](https://github.com/aashahin/claude-opencode-delegate) by
 [aashahin](https://github.com/aashahin), which provides the MCP server, model-name matching, subagent and command.
-This project adds durable background tasks, stopping of whole session trees, enforced read-only runs, snapshot-based
-change reports and the heartbeat watcher. It starts from the original as of 23 September 2026. The original has
-continued on its own since then, so look at both.
+opencode-crew adds durable background tasks, session-tree cancel, enforced read-only runs, snapshot-based change
+reports and the heartbeat watcher. It starts from the original as of 23 September 2026, and the original has moved on
+since, so look at both.
 
 ## License
 
