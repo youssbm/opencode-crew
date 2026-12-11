@@ -1,0 +1,56 @@
+{
+  "name": "opencode-crew",
+  "version": "0.1.0",
+  "description": "Delegate tasks from Claude to any OpenCode model (Grok, Kimi, GLM, Qwen, DeepSeek and more) while Claude stays the orchestrator. Durable background tasks with a heartbeat watcher.",
+  "type": "module",
+  "license": "MIT",
+  "author": "youssbm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/youssbm/opencode-crew.git"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "claude-desktop",
+    "mcp",
+    "opencode",
+    "subagent",
+    "delegate"
+  ],
+  "bin": {
+    "opencode-crew": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "skills",
+    "agents",
+    "commands",
+    ".claude-plugin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "bun": ">=1.1"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "build": "bun build src/index.ts src/runner.ts src/watch.ts --target=bun --outdir=dist",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "bun run typecheck && bun test && bun run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "contributors": [
+    "aashahin (https://github.com/aashahin), author of claude-opencode-delegate"
+  ],
+  "homepage": "https://github.com/youssbm/opencode-crew"
+}

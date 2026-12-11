@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { height: 790px; }
+  .claude { left: 48px; top: 136px; width: 300px; height: 420px; }
+  .server { left: 438px; top: 136px; width: 330px; height: 420px; }
+  .tools div { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .tools span { color: var(--muted); font-size: 14px; }
+  .disk { margin-top: 16px; background: var(--panel-2); border: 1px dashed #3a4562; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .runner { left: 858px; width: 294px; height: 126px; padding: 15px 18px; }
+  .runner h3 { font-size: 18px; font-weight: 620; margin-bottom: 7px; }
+  .runner .mono { font-size: 13px; color: var(--muted); }
+  .watch { left: 48px; top: 596px; width: 1104px; height: 158px; display: flex; gap: 28px; align-items: center; padding: 18px 22px; }
+  .watch .about { width: 396px; flex: none; }
+  .watch .about h2 { margin-bottom: 4px; }
+  .watch .term { flex: 1; }
+</style>
+</head>
+<body>
+  <div class="abs title">opencode-crew</div>
+  <div class="abs sub">Claude plans and reviews. Other models do the work, in the background.</div>
+
+  <svg class="wires" viewBox="0 0 1200 790" width="1200" height="790">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f9bb8"/></marker>
+      <marker id="w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2c464"/></marker>
+    </defs>
+    <g fill="none" stroke="#8f9bb8" stroke-width="2">
+      <path d="M350 240 H434" marker-end="url(#a)"/>
+      <path d="M436 440 H352" marker-end="url(#a)"/>
+      <path d="M770 300 C815 300 810 199 854 199" marker-end="url(#a)"/>
+      <path d="M770 340 H854" marker-end="url(#a)"/>
+      <path d="M770 380 C815 380 810 493 854 493" marker-end="url(#a)"/>
+    </g>
+    <g fill="none" stroke="#f2c464" stroke-width="2" stroke-dasharray="6 5">
+      <path d="M603 592 V560" marker-end="url(#w)"/>
+      <path d="M198 596 V560" marker-end="url(#w)"/>
+    </g>
+  </svg>
+
+  <div class="label" style="left:371px; top:210px">brief</div>
+  <div class="label" style="left:370px; top:450px">result</div>
+  <div class="label" style="left:214px; top:566px">one line per event wakes Claude</div>
+  <div class="label" style="left:619px; top:566px">reads the task folders</div>
+
+  <div class="card claude">
+    <div class="eyebrow">Orchestrator</div>
+    <h2>Claude Code</h2>
+    <div class="step"><b>1</b><span>Writes a self-contained brief and picks a model by name</span></div>
+    <div class="step"><b>2</b><span>Starts one task or many, then keeps working</span></div>
+    <div class="step"><b>3</b><span>Gets the reply, tools used, tokens and changed files</span></div>
+    <div class="step"><b>4</b><span>Reads the diff and runs the tests</span></div>
+    <div class="step"><b>5</b><span>Accepts, or sends feedback to the same session</span></div>
+  </div>
+
+  <div class="card server">
+    <div class="eyebrow">MCP server · Bun</div>
+    <h2>opencode-crew</h2>
+    <div class="tools">
+      <div><code>delegate</code><span>run and wait ~40s</span></div>
+      <div><code>delegate_async</code><span>run in background</span></div>
+      <div><code>task_result</code><span>collect</span></div>
+      <div><code>task_cancel</code><span>stop session tree</span></div>
+      <div><code>list_models</code><span>“kimi k3” → id</span></div>
+    </div>
+    <div class="disk">
+      <div class="mono" style="font-size:12px; white-space:nowrap">~/.claude-opencode-delegate-state/</div>
+      <div class="muted">brief · live events · pid · exit record</div>
+      <div class="muted">survives restarts and closed chats</div>
+    </div>
+  </div>
+
+  <div class="card model runner" style="top:136px">
+    <div class="eyebrow">Detached runner</div>
+    <h3>Grok</h3>
+    <div class="mono">opencode run -m xai/grok-4.7</div>
+  </div>
+  <div class="card model runner" style="top:283px">
+    <div class="eyebrow">Detached runner</div>
+    <h3>Kimi</h3>
+    <div class="mono">opencode run -m …/kimi-k3</div>
+  </div>
+  <div class="card model runner" style="top:430px">
+    <div class="eyebrow">Detached runner</div>
+    <h3>GLM, Qwen, DeepSeek …</h3>
+    <div class="mono">any model OpenCode lists</div>
+  </div>
+
+  <div class="card watch">
+    <div class="about">
+      <div class="eyebrow">Heartbeat watcher</div>
+      <h2>Checks every 5 minutes</h2>
+      <div class="muted" style="font-size:15px">Reports what is running, finished, failed, stuck or dead. Exits when nothing is left.</div>
+    </div>
+    <div class="term mono"><span class="y">HEARTBEAT #1</span> 10:05:00: 2 live: task_1a2b3c4d task_5e6f7a8b
+<span class="g">NEWLY-DONE</span> task_1a2b3c4d exit=0
+<span class="y">HEARTBEAT #2</span> 10:10:00: 1 live: task_5e6f7a8b</div>
+  </div>
+</body>
+</html>

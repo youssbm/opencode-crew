@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { height: 660px; }
+  .session { left: 48px; top: 136px; width: 620px; height: 480px; }
+  .session .term { margin-top: 4px; line-height: 2.15; height: 376px; }
+  .gap { color: #5d6882; }
+  .key { left: 700px; top: 136px; width: 452px; height: 480px; }
+  .row { display: grid; grid-template-columns: 164px 1fr; gap: 12px; align-items: center; height: 58px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row code { font-size: 14px; }
+  .row:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+  <div class="abs title">The 5 minute heartbeat</div>
+  <div class="abs sub">Delegate, walk away. Claude is woken only when there is a line to read.</div>
+
+  <div class="card watch session">
+    <div class="eyebrow">Example run · three delegated tasks</div>
+    <h2><code style="font-size:17px">bun dist/watch.js 300 600</code></h2>
+    <div class="term mono"><span class="y">HEARTBEAT #1</span> 10:00:00: 3 live: task_1a2b task_3c4d task_5e6f
+<span class="gap">          · 5 minutes ·</span>
+<span class="g">NEWLY-DONE</span> task_1a2b exit=0
+<span class="y">HEARTBEAT #2</span> 10:05:00: 2 live: task_3c4d task_5e6f
+<span class="gap">          · 5 minutes ·</span>
+<span class="r">STALE</span> task_5e6f no events for 640s
+<span class="y">HEARTBEAT #3</span> 10:10:00: 2 live: task_3c4d task_5e6f
+<span class="gap">          · 5 minutes ·</span>
+<span class="g">NEWLY-DONE</span> task_3c4d exit=0
+<span class="r">NEWLY-FAILED</span> task_5e6f exit=timeout
+<span class="b">ALLDONE</span> no live delegate tasks after 15min</div>
+  </div>
+
+  <div class="card key">
+    <div class="eyebrow muted">What Claude does with each line</div>
+    <div class="row"><code class="y">HEARTBEAT</code><span>Reports the count and carries on</span></div>
+    <div class="row"><code class="g">NEWLY-DONE</code><span>Collects the result, reviews the diff, runs the checks</span></div>
+    <div class="row"><code class="r">NEWLY-FAILED</code><span>Resumes the same session, at most 3 times</span></div>
+    <div class="row"><code class="r">NEWLY-DEAD</code><span>Reads the error log, then treats it as failed</span></div>
+    <div class="row"><code class="r">STALE</code><span>Checks the events, cancels and resumes if stuck</span></div>
+    <div class="row"><code class="muted">NEWLY-CANCELLED</code><span>Nothing, it was stopped on purpose</span></div>
+    <div class="row"><code class="b">ALLDONE</code><span>Writes the final report and stops watching</span></div>
+  </div>
+</body>
+</html>

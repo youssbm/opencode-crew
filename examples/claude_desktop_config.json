@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "opencode": {
+      "command": "/home/YOU/.bun/bin/bun",
+      "args": ["/home/YOU/.local/share/opencode-crew/dist/index.js"],
+      "env": {
+        "OPENCODE_DELEGATE_CWD": "/home/YOU/projects/my-app",
+        "OPENCODE_DELEGATE_DEFAULT_MODEL": "opencode-go/muse-spark-1.3-contributor",
+        "OPENCODE_DELEGATE_READ_MODEL": "opencode/muse-spark-1.3-contributor-free"
+      }
+    }
+  }
+}

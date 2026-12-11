@@ -1,0 +1,28 @@
+{
+  "name": "opencode-crew",
+  "version": "0.1.0",
+  "description": "Delegate tasks from Claude to any OpenCode model (Grok, Kimi, GLM, Qwen, DeepSeek and more) while Claude stays the orchestrator. Durable background tasks with a heartbeat watcher.",
+  "author": {
+    "name": "youssbm",
+    "url": "https://github.com/youssbm"
+  },
+  "homepage": "https://github.com/youssbm/opencode-crew",
+  "repository": "https://github.com/youssbm/opencode-crew",
+  "license": "MIT",
+  "keywords": [
+    "opencode",
+    "delegate",
+    "subagent",
+    "mcp",
+    "orchestration",
+    "background-tasks"
+  ],
+  "mcpServers": {
+    "opencode": {
+      "command": "bun",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/index.js"
+      ]
+    }
+  }
+}

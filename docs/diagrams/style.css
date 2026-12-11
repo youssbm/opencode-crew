@@ -1,0 +1,35 @@
+/* Shared look for the README graphics. Render with docs/diagrams/render.sh */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1017; --panel: #151a24; --panel-2: #1b2130; --line: #2a3245;
+  --text: #eef1f7; --muted: #9aa5bd;
+  --claude: #e8926f; --server: #8ea2ff; --model: #4fd1a5; --watch: #f2c464;
+}
+html, body { background: var(--bg); color: var(--text); overflow: hidden; }
+body {
+  width: 1200px; position: relative;
+  font: 17px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+code, .mono { font-family: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace; }
+.abs { position: absolute; }
+.title { left: 48px; top: 34px; font-size: 34px; font-weight: 650; letter-spacing: -0.5px; }
+.sub { left: 48px; top: 82px; color: var(--muted); font-size: 19px; }
+.card { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 4px; }
+.card h2 { font-size: 22px; font-weight: 620; margin-bottom: 12px; }
+.claude .eyebrow { color: var(--claude); } .server .eyebrow { color: var(--server); }
+.model .eyebrow { color: var(--model); } .watch .eyebrow { color: var(--watch); }
+.claude { border-top: 3px solid var(--claude); }
+.server { border-top: 3px solid var(--server); }
+.model { border-top: 3px solid var(--model); }
+.watch { border-top: 3px solid var(--watch); }
+.muted { color: var(--muted); }
+.chip { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 2px 9px; font-size: 14px; }
+.step { display: flex; gap: 12px; margin-bottom: 14px; }
+.step b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--panel-2); color: var(--claude); display: grid; place-items: center; font-size: 14px; }
+.step span { font-size: 16px; }
+svg.wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.label { position: absolute; font-size: 14px; color: var(--muted); background: var(--bg); padding: 1px 7px; white-space: nowrap; border-radius: 6px; }
+.term { background: #0a0d13; border: 1px solid var(--line); border-radius: 10px; padding: 13px 16px; font-size: 14px; line-height: 1.75; white-space: pre; }
+.y { color: var(--watch); } .g { color: var(--model); } .b { color: var(--server); } .r { color: #ff8f8f; }
