@@ -21691,8 +21691,8 @@ function int2(v, dflt) {
 }
 var config2 = {
   bin: resolveBin(),
-  defaultModel: model(process.env.OPENCODE_DELEGATE_DEFAULT_MODEL, "opencode-go/muse-spark-1.3-contributor"),
-  readModel: model(process.env.OPENCODE_DELEGATE_READ_MODEL, "opencode/muse-spark-1.3-contributor-free"),
+  defaultModel: model(process.env.OPENCODE_DELEGATE_DEFAULT_MODEL, "opencode-go/deepseek-v4.1-flash#max"),
+  readModel: model(process.env.OPENCODE_DELEGATE_READ_MODEL, "opencode-go/deepseek-v4.1-flash#max"),
   auto: bool(process.env.OPENCODE_DELEGATE_AUTO, true),
   timeoutSec: int2(process.env.OPENCODE_DELEGATE_TIMEOUT, 1800),
   maxOutputChars: int2(process.env.OPENCODE_DELEGATE_MAX_OUTPUT, 40000),
@@ -22390,7 +22390,7 @@ async function cancelDurable(id) {
 // package.json
 var package_default = {
   name: "opencode-crew",
-  version: "0.1.0",
+  version: "0.1.1",
   description: "Delegate tasks from Claude to any OpenCode model (Grok, Kimi, GLM, Qwen, DeepSeek and more) while Claude stays the orchestrator. Durable background tasks with a heartbeat watcher.",
   type: "module",
   license: "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "opencode-crew",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Delegate tasks from Claude to any OpenCode model (Grok, Kimi, GLM, Qwen, DeepSeek and more) while Claude stays the orchestrator. Durable background tasks with a heartbeat watcher.",
   "type": "module",
   "license": "MIT",

@@ -30,7 +30,7 @@ In a plugin install the tools are named `mcp__plugin_opencode-crew_opencode__*`.
 - `cwd`: **always pass an absolute path.** Without it the server uses the directory of the process that launched
   it, which for a desktop app is not your project folder. The folder must exist.
 - `model`: an exact `provider/model` id or a loose name (`"kimi k3"`). Add `#variant` for a reasoning variant.
-  Omit it to use the configured default.
+  Omit it to use the default (see **Picking the model**).
 - `auto` (default true): the model may edit and run commands, auto-approving anything not explicitly denied.
   `auto: false` is an enforced read-only run: only `read`, `glob`, `grep` and `skill`, with no edits, shell, web,
   subagents or MCP tools. Use it for reviews and questions about local files.
@@ -40,6 +40,9 @@ In a plugin install the tools are named `mcp__plugin_opencode-crew_opencode__*`.
 
 ## Picking the model
 
+- **If the user names no model, omit `model`.** The server then uses the configured default: DeepSeek V4.1 Flash with
+  max reasoning (`opencode-go/deepseek-v4.1-flash#max`) on OpenCode Go, unless the user changed
+  `OPENCODE_DELEGATE_DEFAULT_MODEL`. This applies to every delegate and `opencode-worker` subagent.
 - Pass what the user said: `"grok 4.7"`, `"kimi k3"`, `"xai grok 4.7"`. The server matches loose names. A version
   must match exactly (`v4` is not `v4.1`). When several providers offer a model, the model maker's own provider
   wins over resellers, unless the name includes a provider.

@@ -19,7 +19,7 @@ DeepSeek and more. Run several at once, keep chatting, and get woken when they f
 ## Install
 
 **You need** [Bun](https://bun.sh) 1.1+ and [OpenCode](https://opencode.ai) 2+ with a provider set up
-(`opencode models` should print a list).
+(`opencode models` should print a list). The [default model](#default-model) runs on OpenCode Go.
 
 Pick **one** of the two ways:
 
@@ -82,6 +82,29 @@ Restart Claude Code. There is no build step.
 ### Check it worked
 
 Ask Claude: **"List my OpenCode models."** If you see your models, you're ready.
+
+### Default model
+
+When you name no model, Claude delegates to **DeepSeek V4.1 Flash with max reasoning**
+(`opencode-go/deepseek-v4.1-flash#max`). To use it:
+
+1. Subscribe to [OpenCode Go](https://opencode.ai/docs/console/go/) ($10 a month). Run `/connect` in OpenCode and
+   select OpenCode.
+2. In the OpenCode Console, open **Settings › Privacy** and select **Global** under Regions. DeepSeek needs this.
+
+In December 2026, the $10 plan includes $100 of DeepSeek V4.1 Flash usage a month. You can use 20% of it in 5 hours
+and 50% of it in a week. [Check the current limits](https://opencode.ai/docs/console/go/).
+
+**No OpenCode Go?** Set your own defaults in `~/.claude/settings.json`, with ids from `opencode models`:
+
+```json
+{
+  "env": {
+    "OPENCODE_DELEGATE_DEFAULT_MODEL": "provider/model",
+    "OPENCODE_DELEGATE_READ_MODEL": "provider/model"
+  }
+}
+```
 
 <details>
 <summary><b>Update or remove</b></summary>
@@ -164,6 +187,8 @@ Every 5 minutes, Claude hears what is running, finished, failed or stuck. The wa
 > OpenCode config stop it.
 
 - **For reviews and questions, ask for read-only.** The model then gets only `read`, `glob`, `grep` and `skill`.
+- **Your code goes to the model provider.** The brief and the files the model reads are sent to it. For the default
+  model, that is DeepSeek through OpenCode Go.
 - **Models can use your OpenCode MCP servers**, including ones that act on your accounts. Telling a model not to is
   an instruction, not a block.
 - **Parallel tasks that edit files** each need their own `git worktree`.
@@ -197,8 +222,8 @@ ambiguous name returns a list of candidates. Add `#variant` for a reasoning vari
 | Variable | Default | Meaning |
 |---|---|---|
 | `OPENCODE_BIN` | auto-detected | Path to the `opencode` executable. |
-| `OPENCODE_DELEGATE_DEFAULT_MODEL` | `opencode-go/muse-spark-1.3-contributor` | Used when you name no model. `""` means OpenCode's own default. |
-| `OPENCODE_DELEGATE_READ_MODEL` | `opencode/muse-spark-1.3-contributor-free` | Used when you name no model on a read-only run. |
+| `OPENCODE_DELEGATE_DEFAULT_MODEL` | `opencode-go/deepseek-v4.1-flash#max` | Used when you name no model. `""` means OpenCode's own default. |
+| `OPENCODE_DELEGATE_READ_MODEL` | `opencode-go/deepseek-v4.1-flash#max` | Used when you name no model on a read-only run. |
 | `OPENCODE_DELEGATE_AUTO` | `true` | `false` makes runs read-only by default. |
 | `OPENCODE_DELEGATE_TIMEOUT` | `1800` | Seconds before a run is stopped. |
 | `OPENCODE_DELEGATE_MAX_OUTPUT` | `40000` | Most response characters returned to Claude. |
